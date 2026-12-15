@@ -3,7 +3,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-base-100 px-6 text-base-content">
+    <section className="flex flex-1 items-center justify-center bg-base-100 px-6 py-16 text-base-content">
       <section className="flex w-full max-w-lg flex-col items-center gap-8 text-center">
         <div className="flex w-full justify-end">
           <ThemeToggle />
@@ -23,6 +23,6 @@ export default function Home() {
           <ToastTestButton />
         </div>
       </section>
-    </main>
+    </section>
   );
 }
