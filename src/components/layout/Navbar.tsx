@@ -47,14 +47,33 @@ export function Navbar() {
     setIsSigningOut(true);
 
     try {
-      const result = await authClient.signOut();
+      const [tokenResult, signOutResult] = await Promise.allSettled([
+        fetch("/api/token", { method: "DELETE" }),
+        authClient.signOut(),
+      ]);
 
-      if (result.error) {
-        toast.error(result.error.message || "Unable to sign out.");
+      if (signOutResult.status === "rejected") {
+        throw signOutResult.reason;
+      }
+
+      if (signOutResult.value.error) {
+        toast.error(signOutResult.value.error.message || "Unable to sign out.");
         return;
       }
 
-      toast.success("You have been signed out.");
+      if (tokenResult.status === "rejected" || !tokenResult.value.ok) {
+        console.error(
+          "Unable to clear the server auth token.",
+          tokenResult.status === "rejected"
+            ? tokenResult.reason
+            : tokenResult.value.status,
+        );
+        toast.error(
+          "You have been signed out, but the server session could not be cleared.",
+        );
+      } else {
+        toast.success("You have been signed out.");
+      }
       router.push("/");
     } catch (error) {
       console.error("Sign out failed.", error);

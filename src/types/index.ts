@@ -1,18 +1,24 @@
+export interface StudioLocation {
+  address: string;
+  city: string;
+  state: string;
+}
+
 export interface Studio {
   _id: string;
-  title: string;
+  name: string;
   category: string;
   hourlyRate: number;
-  securityDeposit: number;
-  maxCapacity: number;
-  location: string;
-  image: string;
-  amenities: string[];
-  overview: string;
+  featuredImage: string;
+  location: StudioLocation;
   rating: number;
-  ownerEmail: string;
-  ownerName: string;
-  createdAt: string;
+}
+
+export interface StudiosResponse {
+  success: boolean;
+  total: number;
+  page: number;
+  studios: Studio[];
 }
 
 export interface Booking {

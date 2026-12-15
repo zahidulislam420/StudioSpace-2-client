@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { authClient } from "@/lib/auth-client";
+import { issueAuthToken } from "@/lib/auth-token";
 
 interface LoginFormProps {
   redirectTo: string;
@@ -52,11 +53,15 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         return;
       }
 
+      await issueAuthToken();
       toast.success("Welcome back.");
       router.push(getSafeRedirectPath(redirectTo));
     } catch (error) {
       console.error("Login failed.", error);
-      const message = "Login failed. Please check your details and try again.";
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please check your details and try again.";
       setFormError(message);
       toast.error(message);
     } finally {

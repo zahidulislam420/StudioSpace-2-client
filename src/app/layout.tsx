@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Script from "next/script";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import { Toaster } from "react-hot-toast";
+import { AuthTokenSync } from "@/components/layout/AuthTokenSync";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
@@ -55,6 +56,7 @@ export default function RootLayout({
       className={`${headingFont.variable} ${bodyFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <AuthTokenSync />
         <Navbar />
         <main className="flex min-h-screen flex-1 flex-col">{children}</main>
         <Footer />

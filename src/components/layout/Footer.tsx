@@ -10,20 +10,13 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 import { Brand } from "@/components/layout/Brand";
+import { STUDIO_CATEGORIES } from "@/lib/constants";
 
 const footerLinks = [
   { href: "/", label: "Home" },
   { href: "/studios", label: "Explore Studios" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/about", label: "About Us" },
-] as const;
-
-const categories = [
-  { label: "Photo Studios", value: "photo-studios" },
-  { label: "Sound Stages", value: "sound-stages" },
-  { label: "Podcast Rooms", value: "podcast-rooms" },
-  { label: "Music Suites", value: "music-suites" },
-  { label: "Art Workshops", value: "art-workshops" },
 ] as const;
 
 const socialLinks = [
@@ -93,13 +86,13 @@ export function Footer() {
             Popular spaces
           </h2>
           <ul className="space-y-3 text-sm text-base-content/70">
-            {categories.map(({ label, value }) => (
-              <li key={value}>
+            {STUDIO_CATEGORIES.map(({ name }) => (
+              <li key={name}>
                 <Link
                   className="transition-colors hover:text-primary"
-                  href={`/studios?category=${value}`}
+                  href={`/studios?category=${encodeURIComponent(name)}`}
                 >
-                  {label}
+                  {name}
                 </Link>
               </li>
             ))}
