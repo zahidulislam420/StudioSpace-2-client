@@ -92,3 +92,7 @@ body {
     background-color 180ms ease,
     color 180ms ease;
 }
+
+.studio-gallery {
+  --swiper-theme-color: var(--color-primary);
+}
