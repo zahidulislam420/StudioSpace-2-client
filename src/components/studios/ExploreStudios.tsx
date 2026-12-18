@@ -138,6 +138,7 @@ export function ExploreStudios() {
     setResponse(null);
 
     apiFetch<StudiosResponse>(`studios?${apiQuery}`, {
+      cache: "no-store",
       signal: controller.signal,
     })
       .then((result) => {

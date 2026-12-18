@@ -100,8 +100,11 @@ export function StudioDetailsContent({ studio }: StudioDetailsContentProps) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const title = studio.title?.trim() || studio.name?.trim() || "Studio";
   const location =
-    [studio.location.city, studio.location.state].filter(Boolean).join(", ") ||
-    studio.location.address;
+    typeof studio.location === "string"
+      ? studio.location
+      : [studio.location.city, studio.location.state].filter(Boolean).join(", ") ||
+        studio.location.address;
+  const rating = studio.rating ?? 0;
   const reviews = studio.reviews ?? [];
   const reviewCount = studio.reviewCount ?? reviews.length;
   const isOwner =
@@ -161,7 +164,7 @@ export function StudioDetailsContent({ studio }: StudioDetailsContentProps) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1.5 font-semibold">
               <FiStar aria-hidden="true" className="fill-primary text-primary" />
-              {studio.rating.toFixed(1)}
+              {rating.toFixed(1)}
             </span>
             <span className="text-sm text-base-content/65">
               ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})

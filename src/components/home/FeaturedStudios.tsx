@@ -29,12 +29,14 @@ function isStudio(value: unknown): value is Studio {
   const studio = value as Record<string, unknown>;
   return (
     typeof studio._id === "string" &&
-    typeof studio.name === "string" &&
+    (typeof studio.name === "string" || typeof studio.title === "string") &&
     typeof studio.category === "string" &&
     typeof studio.hourlyRate === "number" &&
-    typeof studio.featuredImage === "string" &&
-    isStudioLocation(studio.location) &&
-    typeof studio.rating === "number"
+    (typeof studio.featuredImage === "string" ||
+      typeof studio.image === "string") &&
+    (typeof studio.location === "string" ||
+      isStudioLocation(studio.location)) &&
+    (studio.rating == null || typeof studio.rating === "number")
   );
 }
 
@@ -120,7 +122,7 @@ export async function FeaturedStudios() {
     const apiUrl = configuredApiUrl.replace(/\/+$/, "");
     const response = await fetch(
       `${apiUrl}/api/studios?limit=6&sort=rating`,
-      { next: { revalidate: 60 } },
+      { cache: "no-store" },
     );
 
     if (!response.ok) {

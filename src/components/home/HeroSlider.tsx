@@ -82,7 +82,7 @@ export function HeroSlider() {
                     </Link>
                     <Link
                       className="btn border-white/70 bg-transparent text-white hover:border-white hover:bg-white hover:text-neutral"
-                      href="/studios"
+                      href="/add-studio"
                     >
                       Host Your Space
                     </Link>

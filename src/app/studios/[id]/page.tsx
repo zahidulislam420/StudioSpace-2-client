@@ -12,6 +12,7 @@ const isValidStudioId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);
 const getStudio = cache(async (id: string): Promise<StudioDetails> => {
   const response = await apiFetch<StudioDetailsResponse>(
     `studios/${encodeURIComponent(id)}`,
+    { cache: "no-store" },
   );
 
   if (!response.success || !response.studio) {

@@ -6,12 +6,14 @@ export interface StudioLocation {
 
 export interface Studio {
   _id: string;
-  name: string;
+  name?: string;
+  title?: string;
   category: string;
   hourlyRate: number;
-  featuredImage: string;
-  location: StudioLocation;
-  rating: number;
+  featuredImage?: string;
+  image?: string;
+  location: StudioLocation | string;
+  rating?: number;
 }
 
 export interface StudioHost {
@@ -37,8 +39,8 @@ export interface StudioDetails {
   image?: string;
   featuredImage?: string;
   gallery?: string[];
-  location: StudioLocation;
-  rating: number;
+  location: StudioLocation | string;
+  rating?: number;
   reviewCount?: number;
   overview?: string;
   amenities?: string[];
@@ -59,6 +61,30 @@ export interface StudiosResponse {
 export interface StudioDetailsResponse {
   success: boolean;
   studio: StudioDetails;
+}
+
+export interface StudioListing {
+  _id: string;
+  title?: string;
+  name?: string;
+  category: string;
+  hourlyRate: number;
+  securityDeposit?: number;
+  maxCapacity?: number;
+  location: string | StudioLocation;
+  image?: string;
+  featuredImage?: string;
+  gallery?: string[];
+  amenities?: string[];
+  overview?: string;
+  rating?: number;
+  createdAt?: string;
+  ownerEmail?: string;
+}
+
+export interface StudioListingsResponse {
+  success: boolean;
+  studios: StudioListing[];
 }
 
 export interface Booking {

@@ -7,21 +7,27 @@ interface StudioCardProps {
 }
 
 export function StudioCard({ studio }: StudioCardProps) {
+  const title = studio.title?.trim() || studio.name?.trim() || "Studio";
+  const image = studio.image || studio.featuredImage || "";
+  const rating = studio.rating ?? 0;
   const formattedRate = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 2,
   }).format(studio.hourlyRate);
   const formattedLocation =
-    [studio.location.city, studio.location.state].filter(Boolean).join(", ") ||
-    studio.location.address;
+    typeof studio.location === "string"
+      ? studio.location
+      : [studio.location.city, studio.location.state]
+            .filter(Boolean)
+            .join(", ") || studio.location.address;
 
   return (
     <article className="card h-full overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg">
       <figure className="aspect-[4/3] w-full overflow-hidden bg-base-200">
         <img
-          alt={studio.name}
+          alt={title}
           className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
           loading="lazy"
-          src={studio.featuredImage}
+          src={image}
         />
       </figure>
       <div className="card-body flex flex-1 gap-3 p-5">
@@ -31,11 +37,11 @@ export function StudioCard({ studio }: StudioCardProps) {
           </span>
           <span className="badge gap-1 border-0 bg-primary/15 font-semibold text-base-content">
             <FiStar aria-hidden="true" className="fill-primary text-primary" />
-            {studio.rating.toFixed(1)}
+            {studio.rating == null ? "New" : rating.toFixed(1)}
           </span>
         </div>
         <h3 className="line-clamp-2 min-h-14 font-display text-lg font-semibold leading-7">
-          {studio.name}
+          {title}
         </h3>
         <p className="flex min-h-6 items-center gap-1.5 truncate text-sm text-base-content/70">
           <FiMapPin aria-hidden="true" className="shrink-0 text-primary" />
