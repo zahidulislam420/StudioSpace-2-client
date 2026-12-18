@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 import { BookingModal } from "@/components/studios/BookingModal";
 import { StudioGallery } from "@/components/studios/StudioGallery";
+import { WishlistButton } from "@/components/studios/WishlistButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { StudioDetails, StudioReview } from "@/types";
 
@@ -158,9 +159,12 @@ export function StudioDetailsContent({ studio }: StudioDetailsContentProps) {
             </span>
           </div>
 
-          <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            {title}
-          </h1>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              {title}
+            </h1>
+            <WishlistButton studioId={studio._id} studioTitle={title} />
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1.5 font-semibold">
               <FiStar aria-hidden="true" className="fill-primary text-primary" />
@@ -313,6 +317,11 @@ export function StudioDetailsContent({ studio }: StudioDetailsContentProps) {
                   / hr
                 </span>
               </p>
+              <WishlistButton
+                className="btn-outline self-start"
+                studioId={studio._id}
+                studioTitle={title}
+              />
               <div className="space-y-3 border-y border-base-300 py-4 text-sm">
                 <p className="flex items-center justify-between gap-3">
                   <span className="text-base-content/70">Security deposit</span>

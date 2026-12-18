@@ -5,6 +5,7 @@ import { format, isValid, parseISO } from "date-fns";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { FiAlertCircle, FiCalendar, FiClock } from "react-icons/fi";
+import { InvoiceDownloadButton } from "@/components/bookings/InvoiceDownloadButton";
 import { ProtectedPage } from "@/components/layout/ProtectedPage";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { apiFetch } from "@/lib/api";
@@ -248,6 +249,7 @@ export default function MyBookingsPage() {
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-4 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
                         <p className="text-lg font-semibold">${formatCurrency(booking.totalPrice)}</p>
+                        <InvoiceDownloadButton booking={booking} />
                         {booking.status === "Pending" && (
                           <button
                             className="btn btn-error btn-outline btn-sm"

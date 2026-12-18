@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiAlertCircle } from "react-icons/fi";
@@ -10,9 +11,13 @@ import type { StudioDetails, StudioDetailsResponse } from "@/types";
 const isValidStudioId = (id: string) => /^[A-Za-z0-9_-]+$/.test(id);
 
 const getStudio = cache(async (id: string): Promise<StudioDetails> => {
+  const token = (await cookies()).get("studio_token")?.value;
   const response = await apiFetch<StudioDetailsResponse>(
     `studios/${encodeURIComponent(id)}`,
-    { cache: "no-store" },
+    {
+      cache: "no-store",
+      headers: token ? { Cookie: `studio_token=${token}` } : undefined,
+    },
   );
 
   if (!response.success || !response.studio) {

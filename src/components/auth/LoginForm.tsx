@@ -130,7 +130,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           className="text-sm font-medium text-primary hover:underline"
           disabled={submissionType !== null}
           onClick={() =>
-            toast("Password recovery is coming soon.", { icon: "ℹ️" })
+            toast(
+              "Use the sign-in method you registered with. For more help, contact the StudioSpace administrator.",
+            )
           }
           type="button"
         >

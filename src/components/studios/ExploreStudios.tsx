@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { FiAlertCircle, FiSearch } from "react-icons/fi";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { StudioCard } from "@/components/studios/StudioCard";
 import { StudioCardSkeleton } from "@/components/ui/StudioCardSkeleton";
 import { apiFetch } from "@/lib/api";
+import { issueAuthToken } from "@/lib/auth-token";
 import { STUDIO_CATEGORIES } from "@/lib/constants";
 import type { StudiosResponse } from "@/types";
 
@@ -65,6 +67,8 @@ export function ExploreStudiosFallback() {
 export function ExploreStudios() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user, loading: userLoading } = useCurrentUser();
+  const userId = user?.id;
   const queryString = searchParams.toString();
   const searchFromUrl = searchParams.get("search") ?? "";
   const rawCategory = searchParams.get("category") ?? "";
@@ -132,35 +136,39 @@ export function ExploreStudios() {
   const apiQuery = apiParams.toString();
 
   useEffect(() => {
+    if (userLoading) return;
+
     const controller = new AbortController();
     setLoading(true);
     setFailed(false);
     setResponse(null);
 
-    apiFetch<StudiosResponse>(`studios?${apiQuery}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((result) => {
-        setResponse(result);
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) {
-          return;
+    async function loadStudios() {
+      try {
+        if (userId) {
+          await issueAuthToken();
         }
+        if (controller.signal.aborted) return;
 
+        const result = await apiFetch<StudiosResponse>(`studios?${apiQuery}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        setResponse(result);
+      } catch (error: unknown) {
+        if (controller.signal.aborted) return;
         console.error("Unable to load studios.", error);
         setFailed(true);
         toast.error("We couldn't load studios. Please try again.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadStudios();
 
     return () => controller.abort();
-  }, [apiQuery, retryCount]);
+  }, [apiQuery, retryCount, userId, userLoading]);
 
   function updateFilter(name: string, value: string) {
     const params = new URLSearchParams(queryString);

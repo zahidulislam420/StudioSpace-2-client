@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { FiMapPin, FiStar } from "react-icons/fi";
+import { WishlistButton } from "@/components/studios/WishlistButton";
 import type { Studio } from "@/types";
 
 interface StudioCardProps {
   studio: Studio;
+  onSavedChange?: (saved: boolean) => void;
 }
 
-export function StudioCard({ studio }: StudioCardProps) {
+export function StudioCard({ studio, onSavedChange }: StudioCardProps) {
   const title = studio.title?.trim() || studio.name?.trim() || "Studio";
   const image = studio.image || studio.featuredImage || "";
   const rating = studio.rating ?? 0;
@@ -22,12 +24,18 @@ export function StudioCard({ studio }: StudioCardProps) {
 
   return (
     <article className="card h-full overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg">
-      <figure className="aspect-[4/3] w-full overflow-hidden bg-base-200">
+      <figure className="relative aspect-[4/3] w-full overflow-hidden bg-base-200">
         <img
           alt={title}
           className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
           loading="lazy"
           src={image}
+        />
+        <WishlistButton
+          className="absolute right-3 top-3 z-10"
+          onSavedChange={onSavedChange}
+          studioId={studio._id}
+          studioTitle={title}
         />
       </figure>
       <div className="card-body flex flex-1 gap-3 p-5">

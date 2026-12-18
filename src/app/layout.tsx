@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import { AuthTokenSync } from "@/components/layout/AuthTokenSync";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { WishlistProvider } from "@/components/providers/WishlistProvider";
 import "./globals.css";
 
 const headingFont = Space_Grotesk({
@@ -56,26 +57,28 @@ export default function RootLayout({
       className={`${headingFont.variable} ${bodyFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <AuthTokenSync />
-        <Navbar />
-        <main className="flex min-h-screen flex-1 flex-col">{children}</main>
-        <Footer />
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            style: {
-              background: "var(--color-base-200)",
-              border: "1px solid var(--color-base-300)",
-              color: "var(--color-base-content)",
-            },
-            success: {
-              iconTheme: {
-                primary: "var(--color-primary)",
-                secondary: "var(--color-primary-content)",
+        <WishlistProvider>
+          <AuthTokenSync />
+          <Navbar />
+          <main className="flex min-h-screen flex-1 flex-col">{children}</main>
+          <Footer />
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: "var(--color-base-200)",
+                border: "1px solid var(--color-base-300)",
+                color: "var(--color-base-content)",
               },
-            },
-          }}
-        />
+              success: {
+                iconTheme: {
+                  primary: "var(--color-primary)",
+                  secondary: "var(--color-primary-content)",
+                },
+              },
+            }}
+          />
+        </WishlistProvider>
         <Script id="studio-theme-init" strategy="beforeInteractive">
           {themeInitializationScript}
         </Script>

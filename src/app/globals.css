@@ -96,3 +96,19 @@ body {
 .studio-gallery {
   --swiper-theme-color: var(--color-primary);
 }
+
+@keyframes wishlist-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  65% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.wishlist-pop {
+  animation: wishlist-pop 220ms ease-out;
+}

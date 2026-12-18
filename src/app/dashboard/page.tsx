@@ -12,6 +12,7 @@ import {
   FiHome,
   FiUsers,
 } from "react-icons/fi";
+import { InvoiceDownloadButton } from "@/components/bookings/InvoiceDownloadButton";
 import { ProtectedPage } from "@/components/layout/ProtectedPage";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -331,6 +332,7 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="flex flex-wrap gap-2">
+                          <InvoiceDownloadButton booking={booking} />
                           {booking.status === "Pending" ? (
                             <>
                               <button

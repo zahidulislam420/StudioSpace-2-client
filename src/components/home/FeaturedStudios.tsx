@@ -1,5 +1,11 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiAlertCircle, FiSearch } from "react-icons/fi";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { issueAuthToken } from "@/lib/auth-token";
+import { ApiError, apiFetch } from "@/lib/api";
 import { StudioCardSkeleton } from "@/components/ui/StudioCardSkeleton";
 import { StudioCard } from "@/components/studios/StudioCard";
 import type { Studio, StudioLocation, StudiosResponse } from "@/types";
@@ -81,8 +87,10 @@ function FeaturedStudiosFallback() {
 
 function FeaturedStudiosMessage({
   failed,
+  onRetry,
 }: {
   failed: boolean;
+  onRetry?: () => void;
 }) {
   const Icon = failed ? FiAlertCircle : FiSearch;
 
@@ -98,9 +106,13 @@ function FeaturedStudiosMessage({
           : "There are no featured studios to show at the moment. Explore all spaces to find the right fit."}
       </p>
       {failed ? (
-        <a className="btn btn-primary mt-5" href="/">
+        <button
+          className="btn btn-primary mt-5"
+          onClick={onRetry}
+          type="button"
+        >
           Try again
-        </a>
+        </button>
       ) : (
         <Link className="btn btn-primary mt-5" href="/studios">
           Browse all studios
@@ -110,47 +122,68 @@ function FeaturedStudiosMessage({
   );
 }
 
-export async function FeaturedStudios() {
-  const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+export function FeaturedStudios() {
+  const { user, loading: userLoading } = useCurrentUser();
+  const userId = user?.id;
+  const [studios, setStudios] = useState<Studio[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
-  if (!configuredApiUrl) {
-    console.error("NEXT_PUBLIC_API_URL is not configured for featured studios.");
-    return <FeaturedStudiosMessage failed />;
-  }
+  useEffect(() => {
+    if (userLoading) return;
 
-  try {
-    const apiUrl = configuredApiUrl.replace(/\/+$/, "");
-    const response = await fetch(
-      `${apiUrl}/api/studios?limit=6&sort=rating`,
-      { cache: "no-store" },
-    );
+    const controller = new AbortController();
+    setStudios(null);
+    setFailed(false);
 
-    if (!response.ok) {
-      throw new Error(
-        `Featured studios request failed with status ${response.status}.`,
-      );
+    async function loadFeaturedStudios() {
+      try {
+        if (userId) {
+          await issueAuthToken();
+        }
+        if (controller.signal.aborted) return;
+
+        const payload = await apiFetch<unknown>(
+          "studios?limit=6&sort=rating",
+          { cache: "no-store", signal: controller.signal },
+          { redirectOnUnauthorized: false },
+        );
+        if (!isStudiosResponse(payload)) {
+          throw new Error("The featured studios service returned an invalid response.");
+        }
+        setStudios(payload.studios.slice(0, 6));
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (!(error instanceof ApiError && error.status === 401)) {
+          console.error("Unable to load featured studios.", error);
+        }
+        setFailed(true);
+      }
     }
 
-    const payload: unknown = await response.json();
+    void loadFeaturedStudios();
 
-    if (!isStudiosResponse(payload)) {
-      console.error(
-        "Featured studios API returned an invalid response shape.",
-        payload,
-      );
-      return <FeaturedStudiosMessage failed />;
-    }
+    return () => controller.abort();
+  }, [retryCount, userId, userLoading]);
 
-    const studios = payload.studios.slice(0, 6);
-    return studios.length > 0 ? (
-      <StudioGrid studios={studios} />
-    ) : (
-      <FeaturedStudiosMessage failed={false} />
+  if (failed) {
+    return (
+      <FeaturedStudiosMessage
+        failed
+        onRetry={() => setRetryCount((count) => count + 1)}
+      />
     );
-  } catch (error) {
-    console.error("Unable to load featured studios.", error);
-    return <FeaturedStudiosMessage failed />;
   }
+
+  if (studios === null) {
+    return <FeaturedStudiosFallback />;
+  }
+
+  return studios.length > 0 ? (
+    <StudioGrid studios={studios} />
+  ) : (
+    <FeaturedStudiosMessage failed={false} />
+  );
 }
 
 export { FeaturedStudiosFallback };

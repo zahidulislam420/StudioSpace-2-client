@@ -22,6 +22,7 @@ const accountLinks = [
   { href: "/add-studio", label: "Add New Studio" },
   { href: "/my-listings", label: "My Studio Listings" },
   { href: "/my-bookings", label: "My Bookings" },
+  { href: "/wishlist", label: "Saved Studios" },
 ] as const;
 
 function isActivePath(pathname: string, href: string): boolean {
@@ -139,6 +140,7 @@ export function Navbar() {
                         </Link>
                       ))}
                       <button
+                        className="w-full"
                         disabled={isSigningOut}
                         onClick={handleLogout}
                         type="button"
@@ -238,6 +240,7 @@ export function Navbar() {
                   ))}
                   <li className="mt-1 border-t border-base-300 pt-1">
                     <button
+                      className="w-full"
                       disabled={isSigningOut}
                       onClick={handleLogout}
                       type="button"
