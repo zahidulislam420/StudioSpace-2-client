@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BookingForm } from "@/components/studios/BookingForm";
 import type { StudioDetails } from "@/types";
 
 interface BookingModalProps {
@@ -92,12 +93,7 @@ export function BookingModal({ studio, open, onClose }: BookingModalProps) {
           </div>
         </div>
 
-        <div className="mt-5 rounded-xl border border-dashed border-base-300 bg-base-200/40 p-6 text-center">
-          <p className="font-medium">Booking form placeholder</p>
-          <p className="mt-1 text-sm text-base-content/70">
-            The booking form will be added in the next stage.
-          </p>
-        </div>
+        <BookingForm onClose={onClose} studio={studio} />
       </section>
     </div>
   );

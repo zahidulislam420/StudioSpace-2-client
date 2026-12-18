@@ -10,6 +10,10 @@ export class ApiError extends Error {
   }
 }
 
+interface ApiFetchConfig {
+  redirectOnUnauthorized?: boolean;
+}
+
 function getErrorMessage(body: unknown, fallback: string): string {
   if (
     typeof body === "object" &&
@@ -26,6 +30,7 @@ function getErrorMessage(body: unknown, fallback: string): string {
 export async function apiFetch<TResponse>(
   path: string,
   options: RequestInit = {},
+  config: ApiFetchConfig = {},
 ): Promise<TResponse> {
   const normalizedPath = path.replace(/^\/+/, "");
   const isBrowser = typeof window !== "undefined";
@@ -75,7 +80,11 @@ export async function apiFetch<TResponse>(
       ),
     );
 
-    if (response.status === 401 && isBrowser) {
+    if (
+      response.status === 401 &&
+      isBrowser &&
+      config.redirectOnUnauthorized !== false
+    ) {
       toast.error("Please log in again");
       window.location.assign("/login");
     }

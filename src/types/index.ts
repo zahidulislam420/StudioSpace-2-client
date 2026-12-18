@@ -87,17 +87,25 @@ export interface StudioListingsResponse {
   studios: StudioListing[];
 }
 
+export type BookingStatus = "Pending" | "Confirmed" | "Completed" | "Cancelled";
+
 export interface Booking {
   _id: string;
   studioId: string;
   studioTitle: string;
+  studioImage: string;
+  studioOwnerEmail: string;
   userEmail: string;
   userName: string;
   date: string;
   startTime: string;
   endTime: string;
+  hours: number;
+  hourlyRate: number;
+  rentalTotal: number;
+  securityDeposit: number;
   totalPrice: number;
-  status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+  status: BookingStatus;
   createdAt: string;
 }
 
